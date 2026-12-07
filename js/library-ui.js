@@ -1,6 +1,6 @@
 // The library panel: your records as a cover grid, a filter box, and a
 // search of MusicBrainz for adding one that fingerprinting missed.
-import { lib, setAlbum, esc, norm } from './store.js';
+import { lib, np, setAlbum, clearAlbum, esc, matches } from './store.js';
 import { searchAlbums, loadAlbum } from './musicdb.js';
 
 export function createLibrary() {
@@ -11,6 +11,7 @@ export function createLibrary() {
       <header>
         <input type="search" placeholder="Search your records, or type an album to add" autocomplete="off" enterkeyhint="search">
         <button data-act="online">Find online</button>
+        <button data-act="none">No record</button>
         <button data-act="edit">Edit</button>
         <button data-act="close" class="primary">Done</button>
       </header>
@@ -23,9 +24,10 @@ export function createLibrary() {
   let editing = false, found = [];
 
   function paint() {
-    const f = norm(input.value);
+    const f = input.value.trim();
     const all = lib.all();
-    const list = f ? all.filter(a => norm(a.title + a.artist).includes(f)) : all;
+    const list = f ? all.filter(a => matches(f, a.artist + ' ' + a.title)) : all;
+    q('[data-act=none]').hidden = !np.album;
     grid.classList.toggle('editing', editing);
     grid.innerHTML = list.map(a => `
       <button class="tile" data-id="${esc(a.id)}">
@@ -69,9 +71,10 @@ export function createLibrary() {
     const act = e.target.dataset?.act;
     if (act === 'close') return close();
     if (act === 'online') return online();
+    if (act === 'none') { clearAlbum(); return close(); }
     if (act === 'edit') { editing = !editing; e.target.textContent = editing ? 'Finish editing' : 'Edit'; return paint(); }
     const del = e.target.dataset?.del;
-    if (del) { lib.remove(del); return paint(); }
+    if (del) { if (np.album?.id === del) clearAlbum(); lib.remove(del); return paint(); }
     const res = e.target.closest('.lib-results button');
     if (res) return add(found[+res.dataset.i]);
     const tile = e.target.closest('.tile');

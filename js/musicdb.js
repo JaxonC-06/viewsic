@@ -1,5 +1,7 @@
 // Album details from MusicBrainz (free, no key). It allows about one request
 // a second and is sometimes busy, so calls are queued and retried.
+import { words, variants } from './store.js';
+
 const ROOT = 'https://musicbrainz.org/ws/2/';
 let chain = Promise.resolve();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -28,10 +30,29 @@ const group = g => ({
 });
 export const coverUrl = id => `https://coverartarchive.org/release-group/${id}/front-500`;
 
-// Free-text search, for the library's "add a record" box.
+// Search for the library's "add a record" box. MusicBrainz has no popularity
+// figure, so results are ranked by how many pressings an album has had: a
+// famous record has been issued hundreds of times, an obscure namesake once.
 export async function searchAlbums(text) {
-  const d = await mb('release-group/?limit=15&query=' + encodeURIComponent(text));
-  return (d['release-groups'] || []).map(group);
+  const ws = words(text);
+  if (!ws.length) return [];
+  // every word must appear in the artist or the title
+  const q = ws.map(w => { const v = variants(w).join(' OR '); return `(artist:(${v}) OR releasegroup:(${v}))`; }).join(' AND ');
+  // Albums first: a one-word title like "Thriller" matches hundreds of singles and EPs
+  // that would otherwise crowd the famous album out of the first page of results.
+  let found = (await mb('release-group/?limit=100&query=' + encodeURIComponent(`(${q}) AND primarytype:album`)))['release-groups'] || [];
+  if (found.length < 5) {
+    const more = (await mb('release-group/?limit=100&query=' + encodeURIComponent(q)))['release-groups'] || [];
+    found = found.concat(more.filter(g => !found.some(f => f.id === g.id)));
+  }
+  const rank = g => {
+    const studio = g['primary-type'] === 'Album' && !(g['secondary-types'] || []).length;
+    const title = words(g.title), exact = title.length && title.every(t => ws.some(w => variants(w).includes(t)));
+    return (studio ? 1000 : g['primary-type'] === 'Album' ? 300 : 0) + (exact ? 150 : 0) + Math.min(400, (g.count || 1) * 4) + (g.score || 0) / 10;
+  };
+  return found.sort((a, b) => rank(b) - rank(a)).slice(0, 15).map(g => ({
+    ...group(g), type: [g['primary-type'], ...(g['secondary-types'] || [])].filter(Boolean).join(', '),
+  }));
 }
 
 // Best album match for an artist + album name (as a fingerprint service reports them).

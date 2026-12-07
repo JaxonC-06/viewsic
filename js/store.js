@@ -8,6 +8,15 @@ export const norm = s => (s || '').toLowerCase()
   .replace(/\(.*?\)|\[.*?\]/g, ' ')                       // (Remastered 2011), [Deluxe]
   .replace(/\s-\s.*(remaster|version|edit|mix|mono|stereo).*$/i, ' ')
   .normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+// Search words, with "2" and "ii" treated as the same word so "zeppelin 2" finds "Led Zeppelin II".
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+export const words = s => (s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+export const variants = w => { const n = ROMAN.indexOf(w); return /^([1-9]|10)$/.test(w) ? [w, ROMAN[+w]] : n > 0 ? [w, String(n)] : [w]; };
+// True when every word of the query appears in the text (as a whole word or the start of one).
+export function matches(query, text) {
+  const have = words(text);
+  return words(query).every(q => variants(q).some(v => have.some(h => h === v || (v.length > 2 && h.startsWith(v)))));
+}
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---- library: { [albumId]: album } ----
@@ -62,6 +71,11 @@ export function setAlbum(album, track = null) {
   saved = lib.save({ ...saved, lastPlayed: now });
   np.album = saved; np.track = track;
   write('now', { id: saved.id, track });
+  listeners.forEach(f => f());
+}
+export function clearAlbum() {
+  np.album = null; np.track = null; np.status = 'idle'; np.message = '';
+  write('now', null);
   listeners.forEach(f => f());
 }
 // restore the last record on launch
