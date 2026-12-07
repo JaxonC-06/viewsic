@@ -5,7 +5,8 @@ import { createWave } from './screens/wave.js';
 import { createNowPlaying } from './screens/nowplaying.js';
 import { createLibrary } from './library-ui.js';
 import { Recognizer } from './recognizer.js';
-import { prefs } from './store.js';
+import { prefs, np } from './store.js';
+import { direct } from './artdirector.js';
 
 const $ = id => document.getElementById(id);
 const engine = new AudioEngine();
@@ -20,7 +21,7 @@ const screens = [
   createPetru(engine),
   createRadial(engine, msg => toast(msg, 1400)),
   createWave(engine, msg => toast(msg, 1400)),
-  createNowPlaying(engine, { identify: () => recognizer.identify(false), library: () => library.open() }),
+  createNowPlaying(engine, { identify: () => recognizer.identify(false), library: () => library.open(), redesign: () => direct(np.album, true) }),
 ];
 
 // ---------- screen strip + swipe ----------
@@ -95,6 +96,7 @@ async function openSettings() {
   const sel = $('source'), note = $('settings-note');
   note.textContent = '';
   $('audd').value = prefs.get('auddToken', '');
+  $('claude').value = prefs.get('claudeKey', '');
   const inputs = await engine.listInputs();
   sel.innerHTML = '';
   sel.add(new Option('Demo signal', 'demo'));
@@ -114,6 +116,8 @@ $('source').onchange = async e => {
 $('settings-close').onclick = () => { $('settings').hidden = true; };
 $('audd').onchange = e => prefs.set('auddToken', e.target.value.trim());
 $('audd').addEventListener('keydown', e => e.stopPropagation());
+$('claude').onchange = e => { prefs.set('claudeKey', e.target.value.trim()); direct(np.album); };
+$('claude').addEventListener('keydown', e => e.stopPropagation());
 // "Install app" appears when Chrome is willing to install Viewsic to the home screen
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });

@@ -1,6 +1,7 @@
 // Screen 4: what is on the platter — cover, tracklist and a few live numbers.
 import { np, lib, onChange, setTrack, esc } from '../store.js';
 import { Tempo } from '../tempo.js';
+import { director, onDirector } from '../artdirector.js';
 
 const VINYL = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#0c0c0e"/>
 <g fill="none" stroke="#1d1d21" stroke-width="1.5"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="48"/></g>
@@ -19,6 +20,8 @@ export function createNowPlaying(engine, actions) {
         <h2 class="now-title"></h2>
         <p class="now-artist"></p>
         <p class="now-meta"></p>
+        <p class="now-notes"></p>
+        <p class="now-people"></p>
         <ol class="now-tracks"></ol>
         <div class="now-stats">
           <div><b class="s-bpm">–</b><span>BPM (approx.)</span></div>
@@ -29,6 +32,7 @@ export function createNowPlaying(engine, actions) {
         <div class="now-actions">
           <button data-act="identify">Identify now</button>
           <button data-act="library">Library</button>
+          <button data-act="redesign" hidden>New look</button>
         </div>
       </div>
     </div>`;
@@ -71,7 +75,15 @@ export function createNowPlaying(engine, actions) {
     q('[data-act=identify]').disabled = busy;
     q('.now-title').textContent = a ? a.title : 'Drop the needle';
     q('.now-artist').textContent = a ? a.artist : 'Viewsic will work out what is playing, or pick a record from your library.';
-    q('.now-meta').textContent = a ? [a.year, a.label, a.genre].filter(Boolean).join(' · ') : '';
+    const art = a?.art;
+    q('.now-meta').innerHTML = a ? esc([a.year, a.label, a.genre, art?.mood].filter(Boolean).join(' · '))
+      + (art ? `<span class="now-swatch">${art.palette.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : '') : '';
+    const notes = q('.now-notes');
+    notes.className = 'now-notes' + (art ? '' : ' hint');
+    notes.innerHTML = !a ? '' : art ? esc(art.notes) + '<small>Written by Claude; details may be imperfect.</small>' : esc(director.message);
+    q('.now-people').innerHTML = art ? art.personnel.map(p => `<b>${esc(p.name)}</b> ${esc(p.role)}`).join(' · ') : '';
+    const re = q('[data-act=redesign]');
+    re.hidden = !art; re.disabled = director.status === 'working';
     q('.now-tracks').innerHTML = a ? (a.tracks || []).map((t, i) =>
       `<li data-i="${i}" class="${t.title === np.track ? 'on' : ''}"><span class="n">${esc(t.n)}</span><span class="t">${esc(t.title)}</span><span class="d">${mmss(t.ms)}</span></li>`).join('') : '';
     q('.now-tracks li.on')?.scrollIntoView({ block: 'nearest' });
@@ -79,7 +91,7 @@ export function createNowPlaying(engine, actions) {
     q('.s-lib').textContent = lib.count();
     paintCover(a);
   }
-  onChange(paint); paint();
+  onChange(paint); onDirector(paint); paint();
 
   const bar = q('.meter i');
   function render(now) {

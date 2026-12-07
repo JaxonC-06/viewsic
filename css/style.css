@@ -35,6 +35,7 @@ body.show-chrome .chrome { opacity: 1; pointer-events: auto; }
 }
 .overlay[hidden] { display: none; }
 .panel {
+  max-height: 94vh; overflow-y: auto; touch-action: pan-y;
   width: min(560px, 88vw); padding: 28px 30px; border-radius: 18px;
   background: #17171a; border: 1px solid #2a2a2f; text-align: center;
 }
@@ -157,3 +158,12 @@ body.show-chrome .chrome { opacity: 1; pointer-events: auto; }
 .tile small { font-size: 1.6vh; color: #a39e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile .del { display: none; position: absolute; top: 1vh; right: 1vh; width: 5vh; height: 5vh; min-width: 36px; min-height: 36px; border-radius: 50%; background: #d3382c; color: #fff; font-style: normal; font-size: 3vh; line-height: 1; place-items: center; }
 .editing .tile .del { display: grid; }
+
+.now-notes { margin: 1.8vh 0 0; font-size: 2.05vh; line-height: 1.5; color: #dcd8d1; max-width: 68ch; }
+.now-notes:empty, .now-people:empty { display: none; }
+.now-notes small { display: block; margin-top: .6vh; font-size: 1.5vh; color: #8f8a83; }
+.now-notes.hint { color: #a39e96; }
+.now-people { margin: 1vh 0 0; font-size: 1.75vh; line-height: 1.5; color: #a39e96; }
+.now-people b { color: #dcd8d1; font-weight: 600; }
+.now-swatch { display: inline-flex; gap: .5vh; margin-left: 1.2vh; vertical-align: middle; }
+.now-swatch i { width: 1.6vh; height: 1.6vh; border-radius: 50%; }

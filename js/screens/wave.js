@@ -21,7 +21,8 @@ export function createWave(engine, toast) {
     const b = Math.sin(x * 13.5 - phase * 1.7 + j * 1.3 + (flip ? 1.1 : 0)) * (0.06 + mid * 0.5);
     const c = Math.sin(x * 29 + phase * 2.6 + j * 0.7) * treb * 0.22;
     const spec = sample(smooth, Math.abs(x * 2 - 1) * (BANDS - 1) * 0.7) * 0.42 * (j % 2 ? -1 : 1);
-    return taper * s * (a + b + c + spec);
+    // soft ceiling: loud passages flatten toward the limit instead of running off the screen
+    return 0.86 * Math.tanh(taper * s * (a + b + c + spec) / 0.86);
   }
 
   function render(now) {
@@ -62,7 +63,7 @@ export function createWave(engine, toast) {
       const scale = 0.6 + m * 1.25, lag = (m - 0.5) * 0.1;
       for (let d = 0; d <= DOTS; d++) {
         const x = d / DOTS;
-        const y = curve(Math.min(1, Math.max(0, x + lag)), j, t, flip) * scale;
+        const y = 0.92 * Math.tanh(curve(Math.min(1, Math.max(0, x + lag)), j, t, flip) * scale / 0.92);
         const edge = Math.sin(Math.PI * x);
         ctx.globalAlpha = Math.min(1, (0.3 + 0.7 * edge) * (0.45 + Math.abs(y) * 1.6));
         ctx.fillRect(x0 + x * span - dot / 2, cy - y * H - dot / 2, dot, dot);

@@ -31,7 +31,7 @@ export function createRadial(engine, toast) {
     ctx.fillRect(0, 0, w, h);
 
     const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2;
-    const rin = R * (0.33 + pulse * 0.05), thick = R * 0.09, amp = R * 0.78;
+    const rin = R * (0.33 + pulse * 0.05), thick = R * 0.09, amp = R * 0.5;   // rin + thick + amp stays under R, so peaks never leave the screen
     const [c0, c1, c2] = style.palette;
     const ga = t * 0.12 * style.motion, gx = Math.cos(ga) * R * 0.9, gy = Math.sin(ga) * R * 0.9;
     const grad = ctx.createLinearGradient(cx - gx, cy - gy, cx + gx, cy + gy);
@@ -54,7 +54,7 @@ export function createRadial(engine, toast) {
         const v = sample(snap, f * (BANDS - 1) * 0.82);
         const organic = 0.5 + 0.5 * Math.sin(a * 3 + t * 0.6 * style.motion + u * 1.4)
                       * Math.sin(a * 5 - t * 0.37 * style.motion);
-        const r = rin + u * (thick + amp * (v * 0.86 + organic * 0.14 * (0.3 + engine.level)));
+        const r = rin + u * (thick + amp * Math.min(1, Math.pow(v, 0.75) * 0.86 + organic * 0.14 * (0.3 + engine.level)));
         const x = cx + Math.cos(a + twist) * r, y = cy + Math.sin(a + twist) * r;
         p ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
