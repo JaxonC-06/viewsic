@@ -146,9 +146,13 @@ body.show-chrome .chrome { opacity: 1; pointer-events: auto; }
 .library button.primary { background: #e9e6e1; color: #111; border-color: #e9e6e1; font-weight: 600; }
 .lib-note { margin: 1.6vh 0; min-height: 2.6vh; color: #a39e96; font-size: 2vh; }
 .lib-note:empty { margin: .8vh 0; min-height: 0; }
-.lib-results { display: flex; flex-direction: column; gap: 1vh; overflow-y: auto; touch-action: pan-y; max-height: 55vh; margin-bottom: 2vh; flex: none; }
+.lib-results { display: flex; flex-direction: column; gap: 1vh; overflow-y: auto; touch-action: pan-y; max-height: 62vh; margin-bottom: 2vh; flex: none; }
 .lib-results[hidden] { display: none; }
-.lib-results button { display: flex; flex-direction: column; gap: .4vh; text-align: left; flex: none; }
+.lib-results button { display: flex; align-items: center; gap: 2vh; text-align: left; flex: none; padding: 1vh 2vh 1vh 1vh; }
+.lib-results .thumb { flex: none; width: 9vh; height: 9vh; min-width: 48px; min-height: 48px; border-radius: .8vh; overflow: hidden; background: radial-gradient(circle, #2a2a30 0 22%, #121215 23% 100%); }
+.lib-results .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lib-results .txt { display: flex; flex-direction: column; gap: .4vh; min-width: 0; }
+.lib-panel header { flex-wrap: wrap; }
 .lib-results span { color: #a39e96; font-size: 1.8vh; }
 .lib-grid { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(21vh, 1fr)); gap: 2.4vh; align-content: start; scrollbar-width: none; }
 .library .tile { position: relative; padding: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: .5vh; min-width: 0; }

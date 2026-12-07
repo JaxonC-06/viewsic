@@ -33,6 +33,7 @@ export function createNowPlaying(engine, actions) {
           <button data-act="identify">Identify now</button>
           <button data-act="library">Library</button>
           <button data-act="redesign" hidden>New look</button>
+          <button data-act="clear" hidden>Clear record</button>
         </div>
       </div>
     </div>`;
@@ -82,6 +83,7 @@ export function createNowPlaying(engine, actions) {
     notes.className = 'now-notes' + (art ? '' : ' hint');
     notes.innerHTML = !a ? '' : art ? esc(art.notes) + '<small>Written by Claude; details may be imperfect.</small>' : esc(director.message);
     q('.now-people').innerHTML = art ? art.personnel.map(p => `<b>${esc(p.name)}</b> ${esc(p.role)}`).join(' · ') : '';
+    q('[data-act=clear]').hidden = !a;
     const re = q('[data-act=redesign]');
     re.hidden = !art; re.disabled = director.status === 'working';
     q('.now-tracks').innerHTML = a ? (a.tracks || []).map((t, i) =>

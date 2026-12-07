@@ -28,7 +28,7 @@ const group = g => ({
   id: g.id, title: g.title, artist: credit(g['artist-credit']),
   year: (g['first-release-date'] || '').slice(0, 4), type: g['primary-type'] || '',
 });
-export const coverUrl = id => `https://coverartarchive.org/release-group/${id}/front-500`;
+export const coverUrl = (id, size = 500) => `https://coverartarchive.org/release-group/${id}/front-${size}`;
 
 // Search for the library's "add a record" box. MusicBrainz has no popularity
 // figure, so results are ranked by how many pressings an album has had: a
