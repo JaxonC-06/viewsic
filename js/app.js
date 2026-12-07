@@ -7,7 +7,7 @@ import { createLibrary } from './library-ui.js';
 import { Recognizer } from './recognizer.js';
 import { prefs, np, clearAlbum } from './store.js';
 
-const VERSION = 8;                  // shown in settings, to tell which build the tablet is running
+const VERSION = 9;                  // shown in settings, to tell which build the tablet is running
 import { direct } from './artdirector.js';
 
 const $ = id => document.getElementById(id);
@@ -58,6 +58,13 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') go(index + 1);
   if (e.key === 'ArrowLeft') go(index - 1);
 });
+
+// Safety net: the screens move by transform only, so the page itself must never be scrolled.
+window.addEventListener('scroll', () => {
+  if (document.body.scrollLeft || document.documentElement.scrollLeft || window.scrollX) {
+    document.body.scrollLeft = 0; document.documentElement.scrollLeft = 0; window.scrollTo(0, 0);
+  }
+}, true);
 
 // ---------- keep the tablet awake and full screen ----------
 let wake = null;

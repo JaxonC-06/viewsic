@@ -88,7 +88,14 @@ export function createNowPlaying(engine, actions) {
     re.hidden = !art; re.disabled = director.status === 'working';
     q('.now-tracks').innerHTML = a ? (a.tracks || []).map((t, i) =>
       `<li data-i="${i}" class="${t.title === np.track ? 'on' : ''}"><span class="n">${esc(t.n)}</span><span class="t">${esc(t.title)}</span><span class="d">${mmss(t.ms)}</span></li>`).join('') : '';
-    q('.now-tracks li.on')?.scrollIntoView({ block: 'nearest' });
+    // Keep the current track in view by scrolling the list itself. (scrollIntoView also
+    // drags the whole page sideways to this screen when another screen is showing.)
+    const list = q('.now-tracks'), on = q('.now-tracks li.on');
+    if (on) {
+      const top = on.offsetTop - list.offsetTop, bottom = top + on.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
     q('.s-plays').textContent = a ? a.plays || 0 : 0;
     q('.s-lib').textContent = lib.count();
     paintCover(a);
