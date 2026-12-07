@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Viewsic</title>
-<meta name="claude:search" content="A full-screen music visualizer for a tablet beside a record player. The first screen is an LED matrix spectrum display in a walnut case with three working knobs for brightness, sensitivity and mode; swipe sideways for further screens. It reacts to the microphone or to a built-in demo signal.">
+<meta name="claude:search" content="A full-screen music visualizer for a tablet beside a record player. The first screen is an LED matrix spectrum display in a walnut case with three working knobs for brightness, sensitivity and mode; swipe sideways for further screens. Further screens show a radial ribbon, a flowing wave, and the record now playing with its cover, tracklist and a searchable library. It reacts to the microphone or to a built-in demo signal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -38,7 +39,13 @@
       <select id="source"></select>
     </label>
     <p id="settings-note" class="note"></p>
-    <div class="row">
+    <h2>Record identification</h2>
+    <label class="field">AudD token
+      <input id="audd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your token">
+    </label>
+    <p class="note">Stored only on this tablet. Get one at dashboard.audd.io.</p>
+    <div class="row" style="margin-top:18px">
+      <button id="install" hidden>Install app</button>
       <button id="fullscreen">Toggle full screen</button>
       <button id="settings-close" class="primary">Done</button>
     </div>

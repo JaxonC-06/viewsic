@@ -2,23 +2,25 @@ import { AudioEngine } from './audio.js';
 import { createPetru } from './screens/petru.js';
 import { createRadial } from './screens/radial.js';
 import { createWave } from './screens/wave.js';
+import { createNowPlaying } from './screens/nowplaying.js';
+import { createLibrary } from './library-ui.js';
+import { Recognizer } from './recognizer.js';
+import { prefs } from './store.js';
 
 const $ = id => document.getElementById(id);
 const engine = new AudioEngine();
 window.vv = { engine };            // for poking at from the console
 
-function placeholder(name, note) {
-  const el = document.createElement('section');
-  el.className = 'screen placeholder';
-  el.innerHTML = `<div><h2>${name}</h2><p>${note}</p></div>`;
-  return { el, name, render() {} };
-}
+const recognizer = new Recognizer(engine);
+window.vv.recognizer = recognizer;
+const library = createLibrary();
+document.body.appendChild(library.el);
 
 const screens = [
   createPetru(engine),
   createRadial(engine, msg => toast(msg, 1400)),
   createWave(engine, msg => toast(msg, 1400)),
-  placeholder('Now playing', 'Coming in phase 3'),
+  createNowPlaying(engine, { identify: () => recognizer.identify(false), library: () => library.open() }),
 ];
 
 // ---------- screen strip + swipe ----------
@@ -92,6 +94,7 @@ $('start-demo').onclick = () => begin(false);
 async function openSettings() {
   const sel = $('source'), note = $('settings-note');
   note.textContent = '';
+  $('audd').value = prefs.get('auddToken', '');
   const inputs = await engine.listInputs();
   sel.innerHTML = '';
   sel.add(new Option('Demo signal', 'demo'));
@@ -109,13 +112,23 @@ $('source').onchange = async e => {
   catch (err) { engine.useDemo(); e.target.value = 'demo'; note.textContent = micError(err); }
 };
 $('settings-close').onclick = () => { $('settings').hidden = true; };
+$('audd').onchange = e => prefs.set('auddToken', e.target.value.trim());
+$('audd').addEventListener('keydown', e => e.stopPropagation());
+// "Install app" appears when Chrome is willing to install Viewsic to the home screen
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
+$('install').onclick = async () => { await installEvent?.prompt(); installEvent = null; $('install').hidden = true; };
 $('fullscreen').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : goFullscreen(); };
 for (const id of ['start', 'settings', 'gear']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
 
 // ---------- frame loop: only the visible screen draws ----------
+let lastFrame = 0;
 function frame(now) {
+  const dt = Math.min(0.1, lastFrame ? (now - lastFrame) / 1000 : 0.016); lastFrame = now;
   engine.update(now);
+  recognizer.tick(dt, now);
   screens[index].render(now);
+  for (let i = 0; i < screens.length; i++) if (i !== index) screens[i].background?.(now);
   requestAnimationFrame(frame);
 }
 go(index);

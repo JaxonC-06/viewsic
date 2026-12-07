@@ -20,6 +20,7 @@ export class AudioEngine {
     this.peaks = new Float32Array(BANDS);
     this.level = 0;
     this.bass = 0;
+    this.rawLevel = 0;           // loudness before any gain: used to tell music from silence
     this.sensitivity = 0.5;      // 0..1, set by the knob
     this.source = 'demo';        // 'demo' | 'input'
     this.deviceId = null;
@@ -62,6 +63,8 @@ export class AudioEngine {
     this._agc = 0.5;
   }
 
+  get stream() { return this.source === 'input' ? this._stream : null; }
+
   async listInputs() {
     if (!navigator.mediaDevices?.enumerateDevices) return [];
     const all = await navigator.mediaDevices.enumerateDevices();
@@ -84,8 +87,9 @@ export class AudioEngine {
 
     // Automatic gain: follow the loudest band slowly so a quiet room and a
     // loud room both fill the display; the knob scales on top of that.
-    let top = 0;
-    for (let i = 0; i < BANDS; i++) if (raw[i] > top) top = raw[i];
+    let top = 0, mean = 0;
+    for (let i = 0; i < BANDS; i++) { if (raw[i] > top) top = raw[i]; mean += raw[i]; }
+    this.rawLevel = mean / BANDS;
     this._agc = top > this._agc ? top : this._agc + (top - this._agc) * Math.min(1, dt * 0.25);
     const auto = this.source === 'input' ? 0.85 / Math.max(this._agc, 0.22) : 1;
     const gain = auto * (0.35 + this.sensitivity * 1.3);
