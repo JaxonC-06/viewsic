@@ -7,7 +7,7 @@ import { createLibrary } from './library-ui.js';
 import { Recognizer } from './recognizer.js';
 import { prefs, np, clearAlbum } from './store.js';
 
-const VERSION = 9;                  // shown in settings, to tell which build the tablet is running
+const VERSION = 10;                  // shown in settings, to tell which build the tablet is running
 import { direct } from './artdirector.js';
 
 const $ = id => document.getElementById(id);
